@@ -27,9 +27,8 @@ Contents:
 | **Bun dev servers** | Code changes, hot reload | `make dev` (web on :3003) or `make dev-server` (API on :4310) |
 | **Local container** | Testing the image built from this checkout | `make container` (`deployment/local-up.sh up`) |
 | **Local Compose** | Testing the Compose file and backups | `make up` (`deployment/compose.sh local up -d --build`) |
-| **Server Compose** | One host outside Kubernetes, daily backups | `deployment/compose.sh server up -d --build` |
+| **Server Compose** | One host, daily backups | `deployment/compose.sh server up -d --build` |
 | **PM2** | A host without Docker | [Bare host with PM2](#bare-host-with-pm2) |
-| **Kubernetes** | Staging and production on the RKE2 cluster, deployed from GitHub Actions | [deployment/k8s/README.md](../deployment/k8s/README.md) |
 
 ## Requirements
 
@@ -83,7 +82,7 @@ make down               # volumes are kept
 
 The root [`docker-compose.yaml`](../docker-compose.yaml) builds the image from
 this checkout and runs it. This repository publishes no image; staging and
-production run on [Kubernetes](../deployment/k8s/README.md).
+production hosting is managed by the infra team outside this repository.
 
 ```bash
 git clone git@github.com:RaksasaAI/airin-agents-workspace.git && cd airin-agents-workspace
@@ -139,7 +138,7 @@ AIRIN_TEST_POSTGRES_URL=postgres://airin:airin-dev@127.0.0.1:55432/airin make te
 
 Change the password with `AIRIN_DEV_POSTGRES_PASSWORD` in `.env` before the
 first start. Do not use this service in production: use a managed or
-separately run Postgres 14+ server, as in Kubernetes. Its database user needs
+separately run Postgres 14+ server. Its database user needs
 `CREATEROLE`: plugin and agent SQL sandboxes are `airin_sbx_*` schemas with
 their own roles.
 
@@ -173,7 +172,7 @@ restore the backup taken before the upgrade.
 
 ## Reverse proxy, AIRIN_WEB_PUBLIC_URL and AIRIN_TRUST_PROXY
 
-Terminate TLS at a proxy (Caddy, Nginx or the Kubernetes ingress) and keep
+Terminate TLS at a proxy (Caddy, Nginx or an ingress controller) and keep
 port 4310 private.
 
 | Setting | When | Effect |
@@ -206,12 +205,10 @@ update, `bun run build` again and `pm2 restart airin`. The data root is
 
 | File | Used by |
 | --- | --- |
-| [`Dockerfile`](../Dockerfile) | Every image: the k8s deploy (internal registry), `scripts/docker-build-run.sh`, `deployment/compose.sh local`, CI |
+| [`Dockerfile`](../Dockerfile) | Every image: `scripts/docker-build-run.sh`, `deployment/compose.sh local`, CI |
 | [`.docker/runtime-deps/`](../.docker/runtime-deps) | Runtime dependencies of the image, from their own lockfile |
 | [`docker-compose.yaml`](../docker-compose.yaml) | `deployment/compose.sh` (builds this checkout) |
 | [`deployment/compose.sh`](../deployment/compose.sh) | `make up/down/ps/logs`; `local` or `server` |
 | [`deployment/local-up.sh`](../deployment/local-up.sh) | `make container/container-down/smoke`; wraps `scripts/docker-*.sh` |
 | [`ecosystem.config.cjs.example`](../ecosystem.config.cjs.example) | PM2 |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Every check: lint, duplication, Knip, unit tests, dependency audit, Makefile/Compose/Kubernetes conventions, and the image build when a file it is built from changes |
-| [`deployment/k8s/`](../deployment/k8s) | Kubernetes manifests (`stg/`, `prd/`), `render.sh`, `make k8s-check` |
-| [`.github/actions/deploy`](../.github/actions/deploy/action.yml) | Builds into the internal registry and rolls out `deployment/k8s/<env>`; used by `deploy-staging.yml` (push to `staging`) and `deploy-production.yml` (push to `main`), both gated by repository variables |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Every check: lint, duplication, Knip, unit tests, dependency audit, Makefile/Compose conventions, and the image build when a file it is built from changes |

@@ -225,10 +225,10 @@ This is the short route through common CAIQ-style questions:
 | Architecture and trust boundaries | Scope, trust boundaries, and STRIDE sections in this document |
 | Authentication, roles, tenant isolation, and privileged access | STRIDE sections 1 and 2 in this document |
 | Data categories, external transfers, and feature triggers | [Features](./docs/FEATURES.md) (connectors, channels, providers) and [Configuration](./docs/CONFIGURATION.md) |
-| Encryption in transit and network exposure | [Deployment](./docs/DEPLOYMENT.md) and [Kubernetes](./deployment/k8s/README.md) |
+| Encryption in transit and network exposure | [Deployment](./docs/DEPLOYMENT.md) |
 | Storage, backup, restore, and deletion boundaries | STRIDE sections 2 and 6 in this document; recovery controls in [Deployment](./docs/DEPLOYMENT.md#backups) |
 | Logging, auditability, and error reporting | STRIDE sections 1 and 6 in this document |
-| Secure configuration and operational verification | [Deployment](./docs/DEPLOYMENT.md) and [Kubernetes](./deployment/k8s/README.md) |
+| Secure configuration and operational verification | [Deployment](./docs/DEPLOYMENT.md) |
 | Vulnerability disclosure, response commitments, DPA, and subprocessor policy | [#1118](https://github.com/ahmadrosid/airin/issues/1118) |
 
 ## Maintenance rule

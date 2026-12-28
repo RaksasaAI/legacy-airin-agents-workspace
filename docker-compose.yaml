@@ -1,6 +1,6 @@
 # Runs this repository's code: the airin image is built from this checkout
 # (Dockerfile). No image is published from this repository; staging and
-# production run on Kubernetes (deployment/k8s). Start it with `make up` or
+# production hosting is managed outside this repository. Start it with `make up` or
 # `deployment/compose.sh <local|server> up -d --build`.
 services:
   airin:
