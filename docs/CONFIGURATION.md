@@ -14,7 +14,6 @@ Settings key. The full list, grouped by area with defaults, is
 | Docker Compose | `airin-secrets.env` (`env_file`) and the `environment:` list in `docker-compose.yaml`. Root `.env` only fills `${...}` in the Compose file (`AIRIN_VERSION`, `COMPOSE_PROFILES`) and is not passed into the container. |
 | `docker run` / `scripts/docker-build-run.sh` | `--env-file` (the script uses `~/.airin/docker-secrets.env`) and `-e`. The image sets `AIRIN_HOST=0.0.0.0`, `AIRIN_PORT=4310`, `AIRIN_CONFIG_DIR=/airin/data`, `DATABASE_URL=file:/airin/data/sqlite/airin.sqlite` (embedded PGlite, see [Database](#database-database_url)). |
 | PM2 | The `env` block of `ecosystem.config.cjs`. |
-| Kubernetes | Vault-injected environment variables; `DATABASE_URL` comes from the Secret `airin-postgres` ([deployment/k8s/README.md](../deployment/k8s/README.md)). |
 | `bun test` | Bun also loads root `.env` for tests. Keep values that change behaviour (provider keys, `AIRIN_CONFIG_DIR`) out of it when you run the suite. |
 
 Rules:
@@ -75,7 +74,7 @@ The database is Postgres. `DATABASE_URL` selects where it runs:
 | Value | Database |
 | --- | --- |
 | Unset, or `file:<dir>/airin.sqlite` | Embedded PGlite (Postgres compiled to WebAssembly, in the server process). Data directory `<dir>/airin.pgdata`. Default `file:data/sqlite/airin.sqlite`, relative to the data root; the Docker image uses `file:/airin/data/sqlite/airin.sqlite`. |
-| `postgres://USER:PASSWORD@HOST:5432/DB` | A Postgres server, version 14 or later. Kubernetes uses this. |
+| `postgres://USER:PASSWORD@HOST:5432/DB` | A Postgres server, version 14 or later. Hosted installs use this. |
 | `:memory:` | In-memory PGlite, for tests. Nothing is saved. |
 
 | Variable | Use |
@@ -153,5 +152,5 @@ the server writes a random `tc_local_...` token to
 2. Add it to [`.env.example`](../.env.example) in its group, commented out, with
    a one-line comment and the default.
 3. If a container needs it by default, add it to the `environment:` list in
-   `docker-compose.yaml` (commented when optional), and to
-   `deployment/k8s/<env>/deployment.yaml` when Kubernetes needs it.
+   `docker-compose.yaml` (commented when optional), and tell the infra team
+   when staging or production needs it.

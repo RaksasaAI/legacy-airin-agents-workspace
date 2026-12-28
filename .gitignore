@@ -43,5 +43,3 @@ airin-secrets.env
 .idea
 ecosystem.config.js
 ecosystem.config.cjs
-# make k8s-check output
-.k8s-rendered/

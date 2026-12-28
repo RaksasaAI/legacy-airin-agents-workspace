@@ -83,7 +83,7 @@ Use `gh` for issues, PRs, checks, reviews, releases, and any GitHub URL. Always 
 
 Screenshots: `gh pr edit <number> --attach <image-path>` uploads and embeds it in the PR description.
 
-**Releases:** a merge to `main` deploys production through `.github/workflows/deploy-production.yml` (see [`deployment/k8s/README.md`](deployment/k8s/README.md)).
+**Releases:** merging to `main` does not deploy anything; staging and production hosting is managed by the infra team outside this repository.
 
 ## Browser automation
 
@@ -104,12 +104,12 @@ Runtime deps come from committed lockfiles. To change them, edit the manifest in
 | `apps/cli`, `apps/desktop` | Terminal UI; Electron desktop app (built, tested and released only by `desktop-release.yml`, not by CI or the image) |
 | `apps/platform/*` | Channel and automation workers (telegram, whatsapp, discord, slack, teams, automation) |
 | `packages/*` | `core`, `agent`, `db`, `client`, `ui`; plugins in `packages/plugins/*` |
-| `deployment/` | `k8s/` (staging/production manifests, `render.sh`), `compose.sh` (Compose wrapper, `local` or `server`), `local-up.sh` (one local container) |
+| `deployment/` | `compose.sh` (Compose wrapper, `local` or `server`), `local-up.sh` (one local container) |
 | `docker-compose.yaml`, `Dockerfile`, `.docker/` | Server Compose file (stays at the root), image, runtime-deps lockfile |
 | `scripts/` | Docker build/run/destroy/smoke scripts, repo tooling |
 | `docs/` | Repository docs ([index](./docs/README.md)); user guide in `docs/panduan-pengguna` |
 | `tools/oxlint` | Custom oxlint rules (`check:anti-slop`) |
-| `.github/workflows` | `ci.yml` (every check), `deploy-staging.yml` / `deploy-production.yml` (steps in `.github/actions/deploy`), `desktop-release.yml` |
+| `.github/workflows` | `ci.yml` (every check), `desktop-release.yml` |
 | `Makefile`, `.env.example` | Developer commands; environment variable inventory |
 
 ## Packages & server

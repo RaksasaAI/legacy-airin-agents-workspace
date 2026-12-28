@@ -9,9 +9,9 @@
 
 Airin is a multi-tenant AI agent platform for teams. People chat with agents in a web dashboard; each agent has its own prompt files, tools, skills, memory, knowledge and messaging channels (Telegram, WhatsApp, Discord, Slack, Teams). One server hosts many organizations, with teams, invites, roles and isolated data.
 
-Production runs at [useairin.id](https://useairin.id). This repository is a fork of the MIT-licensed [ahmadrosid/airin](https://github.com/ahmadrosid/airin), kept and extended by RaksasaAI: Indonesian-first UI, an Owner mode for non-technical users, an agent marketplace, the Accio connectors hub, a public landing page and waitlist, billing, and a Kubernetes deployment.
+Production runs at [useairin.id](https://useairin.id). This repository is a fork of the MIT-licensed [ahmadrosid/airin](https://github.com/ahmadrosid/airin), kept and extended by RaksasaAI: Indonesian-first UI, an Owner mode for non-technical users, an agent marketplace, the Accio connectors hub, a public landing page and waitlist, and billing.
 
-> Before any push or deployment, read [AGENTS.md](AGENTS.md) (repository rules) and [deployment/k8s/README.md](deployment/k8s/README.md) (how staging and production are deployed).
+> Before any push or deployment, read [AGENTS.md](AGENTS.md) (repository rules) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Staging and production hosting is managed by the infra team outside this repository.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/chat-dark.png" />
@@ -83,10 +83,10 @@ Runtime stack:
 | Runtime | Bun 1.4 (the image pins 1.4.4), TypeScript |
 | Server | Hono, Server-Sent Events, OpenAPI (`/openapi.json`, Scalar at `/docs`) |
 | Dashboard | React 19, Vite 8, Tailwind 4, TanStack Query, React Router |
-| Database | Postgres: embedded PGlite by default (local, Docker), a Postgres 14+ server in Kubernetes; schema and migrations in `packages/db/sql/pg/` ([Configuration](docs/CONFIGURATION.md#database-database_url)) |
+| Database | Postgres: embedded PGlite by default (local, Docker), a Postgres 14+ server for hosted installs; schema and migrations in `packages/db/sql/pg/` ([Configuration](docs/CONFIGURATION.md#database-database_url)) |
 | Workers | PM2 inside the container (channels, automations, plugins) |
 | AI | Org provider keys: OpenAI and OpenAI-compatible, Anthropic, Gemini, OpenRouter, Groq, DeepSeek, Ollama, ChatGPT and xAI device login; MCP; Composio |
-| Deployment | Kubernetes (RKE2) via GitHub Actions for staging and production; Docker Compose and PM2 for local and self-hosted installs |
+| Deployment | Docker Compose and PM2 for local and self-hosted installs; staging and production hosting is managed by the infra team outside this repository |
 
 ## Repository
 
@@ -105,7 +105,6 @@ packages/
   plugins/     Bundled plugins: workflows, Supermemory, Google Meet, Data View
   ui/          Shared UI components
 deployment/
-  k8s/         Kubernetes manifests (stg/, prd/) + render.sh, deployed by .github/workflows
   docker-compose/, compose.sh, local-up.sh   Local and single-host Docker
 docs/          Guides, feature reference, user guide (Indonesian), product baseline
 scripts/       Build, Docker and repository checks
@@ -138,12 +137,10 @@ Other ways to run it locally:
 
 | Environment | How | Guide |
 | --- | --- | --- |
-| Staging | Push to `staging` → `.github/workflows/deploy-staging.yml` → `deployment/k8s/stg` | [Kubernetes](deployment/k8s/README.md) |
-| Production | Push to `main` → `.github/workflows/deploy-production.yml` → `deployment/k8s/prd` | [Kubernetes](deployment/k8s/README.md) |
 | One server | Docker Compose built from this checkout (`deployment/compose.sh server up -d --build`), with daily encrypted backups | [Deployment](docs/DEPLOYMENT.md#server-with-docker-compose) |
 | Host without Docker | Bun + PM2 | [Deployment](docs/DEPLOYMENT.md#bare-host-with-pm2) |
 
-Kubernetes runs **one replica** with the `Recreate` strategy, because uploads and channel sessions are files on a ReadWriteOnce volume and the channel workers run in the server process. The database is a Postgres server (`DATABASE_URL` from the Secret `airin-postgres`). Secrets come from Vault. A deploy runs only when the repository variable `DEPLOY_RUNNER` is set, and automatically on push only when `AUTO_DEPLOY_STAGING` / `AUTO_DEPLOY_PRODUCTION` is `true`; otherwise use **Run workflow**.
+Staging and production are not deployed from this repository: their hosting is managed by the infra team outside this repository.
 
 A server install needs `AIRIN_SECRETS_KEY` (encrypts saved secrets and backups; keep a copy apart from the data) and `AIRIN_WEB_PUBLIC_URL` (the public HTTPS origin).
 
@@ -159,7 +156,6 @@ make typecheck       # apps/web
 make test            # server and packages, then apps/web
 make build           # what the Docker image builds
 make compose-check   # Compose files
-make k8s-check       # render deployment/k8s/<stg|prd> with placeholder values
 ```
 
 The pre-commit hook formats staged files (Ultracite), blocks files over 5,000 tokens, and runs React Doctor on React changes. Tests run against a temporary data root (`scripts/test-preload.ts`), never against `~/.airin`. Most database tests use embedded PGlite. The tests that need a real Postgres server run when `AIRIN_TEST_POSTGRES_URL` is set (`make postgres-up`, then `AIRIN_TEST_POSTGRES_URL=postgres://airin:airin-dev@127.0.0.1:55432/airin make test`); CI sets it.
@@ -213,7 +209,6 @@ Soul files, org `MEMORY.md`, custom tools, uploads and channel sessions are file
 - [Documentation index](docs/README.md)
 - [Architecture](ARCHITECTURE.md), [Glossary](GLOSSARY.md), [Threat model](THREAT_MODEL.md)
 - [Configuration](docs/CONFIGURATION.md) and [Deployment](docs/DEPLOYMENT.md)
-- [Kubernetes](deployment/k8s/README.md)
 - [Plugin authoring](docs/plugins.md)
 - [User guide, Bahasa Indonesia](docs/panduan-pengguna/README.md) (also shown in the app)
 - [Security review fixes, December 2026](docs/SECURITY-REVIEW.md)

@@ -160,7 +160,7 @@ Attachments have database records and files on disk. The server adds them to pro
 
 ## Persistence
 
-The database is Postgres: embedded PGlite (WebAssembly, in the server process) for local and Docker installs, a Postgres 14+ server in Kubernetes. `DATABASE_URL` selects it ([CONFIGURATION.md](./docs/CONFIGURATION.md#database-database_url)). An old SQLite database (earlier releases) is imported once into an empty database. The server applies the migrations in [`packages/db/sql/pg/`](./packages/db/sql/pg) at start; they have every table. Store code is in `packages/db/src/pg/adapter/`. Main areas: tenant and auth, agent config, sessions and attachments, automations and workflows, approvals, Composio, notifications, plugins, audit, usage stats.
+The database is Postgres: embedded PGlite (WebAssembly, in the server process) for local and Docker installs, a Postgres 14+ server for hosted installs. `DATABASE_URL` selects it ([CONFIGURATION.md](./docs/CONFIGURATION.md#database-database_url)). An old SQLite database (earlier releases) is imported once into an empty database. The server applies the migrations in [`packages/db/sql/pg/`](./packages/db/sql/pg) at start; they have every table. Store code is in `packages/db/src/pg/adapter/`. Main areas: tenant and auth, agent config, sessions and attachments, automations and workflows, approvals, Composio, notifications, plugins, audit, usage stats.
 
 `sessions.app_user_id` marks retired sessions from the removed external-app integration. Normal reads and writes exclude them. Their files stay under `retired-app-users/`, in full operator backups only.
 
